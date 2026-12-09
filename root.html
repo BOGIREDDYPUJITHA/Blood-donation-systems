@@ -1,0 +1,286 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blood Donation Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-logo">P</span>
+      <div>
+        <div class="brand-title">Prime Blood Donation System</div>
+        <div class="brand-subtitle">Smart donor matching & lifesaving support</div>
+      </div>
+    </div>
+    <div id="sessionInfo"></div>
+  </div>
+
+  <div class="app-shell">
+    <aside class="side-nav hidden" id="sideNav">
+      <button onclick="showSection('dashboardPanel')">Dashboard</button>
+      <button onclick="showSection('leaderboardPanel')">Leaderboard</button>
+      <button onclick="showSection('requestPanel')">Emergency Request</button>
+      <button onclick="showSection('donorPanel')">Donor Directory</button>
+      <button onclick="showSection('feedbackPanel')">Feedback</button>
+      <button onclick="showSection('profilePanel')">Profile</button>
+      <button onclick="showSection('helpPanel')">Help & Customer Care</button>
+      <button onclick="logout()" class="danger">Logout</button>
+    </aside>
+
+    <main class="main-content">
+      <section id="loginSection" class="card active">
+        <h2>Login</h2>
+        <div class="form-group">
+          <label>Username</label>
+          <input id="loginUsername" placeholder="Enter username" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input id="loginPassword" type="password" placeholder="Enter password" />
+        </div>
+        <button id="loginButton">Login</button>
+        <div class="small-actions">
+          <button onclick="showSection('registerSection')" class="link">Create account</button>
+        </div>
+        <div id="loginMessage" class="message"></div>
+      </section>
+
+      <section id="registerSection" class="card hidden">
+        <h2>Register as Donor</h2>
+        <div class="form-grid">
+          <div class="form-group"><label>Name</label><input id="registerName" placeholder="Full name" /></div>
+          <div class="form-group"><label>Username</label><input id="registerUsername" placeholder="Choose a username" /></div>
+          <div class="form-group"><label>Password</label><input id="registerPassword" type="password" placeholder="Create a password" /></div>
+          <div class="form-group"><label>Blood Group</label><select id="registerGroup"><option>O+</option><option>A+</option><option>B+</option><option>AB+</option><option>O-</option></select></div>
+          <div class="form-group"><label>Contact</label><input id="registerContact" placeholder="Phone number" /></div>
+          <div class="form-group"><label>Age</label><input id="registerAge" type="number" min="18" placeholder="Age" /></div>
+          <div class="form-group"><label>Health Status</label><select id="registerHealth"><option>Healthy</option><option>Not Healthy</option></select></div>
+          <div class="form-group"><label>Address</label><input id="registerAddress" placeholder="Your address" /></div>
+        </div>
+        <button id="registerButton">Register</button>
+        <div class="small-actions">
+          <button onclick="showSection('loginSection')" class="link">Back to login</button>
+        </div>
+        <div id="registerMessage" class="message"></div>
+      </section>
+
+      <section id="dashboardPanel" class="card hidden">
+        <div class="dashboard-header">
+          <div>
+            <h2>Dashboard</h2>
+            <p id="welcomeText">Welcome.</p>
+          </div>
+          <div class="dashboard-actions">
+            <button onclick="showSection('requestPanel')">New Emergency</button>
+            <button onclick="loadDonorDirectory()">View Donors</button>
+          </div>
+        </div>
+
+        <div class="counter-grid">
+          <div class="counter-card">
+            <span>Total donors</span>
+            <strong id="counterDonors">0</strong>
+            <p>Donors registered in the network</p>
+          </div>
+          <div class="counter-card">
+            <span>Lives saved</span>
+            <strong id="counterLives">0</strong>
+            <p>Emergency responses completed</p>
+          </div>
+          <div class="counter-card">
+            <span>Blood units donated</span>
+            <strong id="counterUnits">0</strong>
+            <p>Units matched and delivered</p>
+          </div>
+          <div class="counter-card">
+            <span>Emergency requests</span>
+            <strong id="counterRequests">0</strong>
+            <p>Successful donor matches</p>
+          </div>
+        </div>
+
+        <div class="dashboard-secondary-grid">
+          <div class="hospital-card">
+            <h3>Hospital Collaboration</h3>
+            <div class="partner-list">
+              <span class="partner-logo partner-apollo">Apollo</span>
+             <span class="partner-logo partner-global">Global Hospital</span>
+              <span class="partner-logo partner-aiims">AIIMS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card"><span>Total donors</span><strong id="statTotal">--</strong></div>
+          <div class="stat-card"><span>Available donors</span><strong id="statAvailable">--</strong></div>
+          <div class="stat-card"><span>Alerts sent</span><strong id="statAlerts">--</strong></div>
+          <div class="stat-card"><span>Feedback messages</span><strong id="statFeedback">--</strong></div>
+        </div>
+
+        <div id="dashboardCards" class="grid-cards"></div>
+      </section>
+
+      <section id="leaderboardPanel" class="card hidden">
+        <div class="dashboard-header">
+          <div>
+            <h2>Donor Leaderboard</h2>
+            <p>Top badge holders and smart donor ranking.</p>
+          </div>
+          <div class="dashboard-actions">
+            <button onclick="showSection('dashboardPanel')">Back to Dashboard</button>
+          </div>
+        </div>
+        <div class="leaderboard-card">
+          <h3>Leaderboard Badges</h3>
+          <div id="donorLeaderboard" class="leaderboard-list">
+            <p class="info">Loading top donors...</p>
+          </div>
+        </div>
+        <div class="dashboard-panel-grid" style="margin-top:24px;">
+          <div class="nearby-map-card">
+            <h3>Nearby Donor Map</h3>
+            <div id="nearbyMap" class="nearby-map">
+              <div class="map-pin gold" style="top:18%; left:30%;"><span>Gold donor</span></div>
+              <div class="map-pin blue" style="top:40%; left:62%;"><span>Blood bank</span></div>
+              <div class="map-pin gray" style="top:68%; left:45%;"><span>Hospital</span></div>
+              <div class="map-pin green" style="top:52%; left:24%;"><span>Active donor</span></div>
+              <div class="map-pin red" style="top:28%; left:72%;"><span>Nearby donor</span></div>
+            </div>
+            <div class="map-legend">
+              <span class="legend-item"><span class="legend-dot gold"></span> Active donors</span>
+              <span class="legend-item"><span class="legend-dot blue"></span> Blood banks</span>
+              <span class="legend-item"><span class="legend-dot gray"></span> Hospitals</span>
+            </div>
+          </div>
+        </div>
+        <div class="dashboard-secondary-grid" style="margin-top:18px;">
+          <div class="recommendation-card">
+            <h3>AI Recommendation</h3>
+            <p id="aiRecommendationText">Finding the best donor using smart matching...</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="helpPanel" class="card hidden">
+        <div class="dashboard-header">
+          <div>
+            <h2>Help & Customer Care</h2>
+            <p>Get assistance with registration, matching, and support.</p>
+          </div>
+          <div class="dashboard-actions">
+            <button onclick="showSection('dashboardPanel')">Back to Dashboard</button>
+          </div>
+        </div>
+        <div class="timeline-card">
+          <h3>Blood Donation Process</h3>
+          <ol class="process-timeline">
+            <li><strong>Register</strong> with your profile and blood type.</li>
+            <li><strong>Match donor</strong> using AI and availability scoring.</li>
+            <li><strong>Contact donor</strong> securely through the system.</li>
+            <li><strong>Donate blood</strong> at a nearby facility.</li>
+            <li><strong>Save life</strong> and help the community recover.</li>
+          </ol>
+        </div>
+        <div class="help-contact-card">
+          <h3>Customer Care Contacts</h3>
+          <p>If you need support, reach out to our team for urgent help and platform guidance.</p>
+          <ul class="support-list">
+            <li><strong>Phone:</strong> +91 98765 43210</li>
+            <li><strong>Email:</strong> support@primeblooddonation.com</li>
+            <li><strong>Live chat:</strong> Available in the app</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="requestPanel" class="card hidden">
+        <h2>Emergency Blood Request</h2>
+        <div class="form-grid">
+          <div class="form-group"><label>Blood Group</label><select id="requestBloodGroup"><option>O+</option><option>A+</option><option>B+</option><option>AB+</option><option>O-</option></select></div>
+          <div class="form-group"><label>Patient Age</label><input id="patientAge" type="number" min="0" placeholder="Age" /></div>
+          <div class="form-group"><label>Blood Level</label><input id="bloodLevel" type="number" step="0.1" placeholder="Hemoglobin level" /></div>
+          <div class="form-group"><label>Accident Severity</label><select id="accidentSeverity"><option>Normal</option><option>Medium</option><option>Severe</option><option>Critical</option></select></div>
+          <div class="form-group"><label>Hospital Status</label><select id="hospitalStatus"><option>Normal</option><option>Emergency</option><option>Critical</option></select></div>
+          <div class="form-group"><label>Address</label><input id="requestAddress" placeholder="Your address" /></div>
+        </div>
+        <div id="mapPreview" class="map-preview">Use area address and donor availability to estimate matches.</div>
+        <button id="requestButton">Find Matching Donors</button>
+        <div id="requestMessage" class="message"></div>
+        <div id="requestResults" class="match-list"></div>
+      </section>
+
+      <section id="donorPanel" class="card hidden">
+        <h2>Donor Directory</h2>
+        <div id="donorTableContainer">
+          <table id="donorTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Blood Group</th>
+                <th>Age</th>
+                <th>Contact</th>
+                <th>Health Status</th>
+                <th>Address</th>
+                <th>Last Donation</th>
+                <th>Available</th>
+              </tr>
+            </thead>
+            <tbody id="donorTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="feedbackPanel" class="card hidden">
+        <h2>Send Feedback</h2>
+        <div class="form-group"><textarea id="feedbackText" rows="4" placeholder="Share your thoughts or report issues"></textarea></div>
+        <button id="feedbackButton">Submit Feedback</button>
+        <div id="feedbackMessage" class="message"></div>
+      </section>
+
+      <section id="profilePanel" class="card hidden">
+        <h2>My Profile</h2>
+        <div class="profile-card">
+          <p><strong>Name:</strong> <span id="profileName"></span></p>
+          <p><strong>Role:</strong> <span id="profileRole"></span></p>
+          <p><strong>Blood Group:</strong> <span id="profileBlood"></span></p>
+          <p><strong>Contact:</strong> <span id="profileContact"></span></p>
+          <p><strong>Age:</strong> <span id="profileAge"></span></p>
+          <p><strong>Health status:</strong> <span id="profileHealth"></span></p>
+          <p><strong>Address:</strong> <span id="profileAddress"></span></p>
+        </div>
+        <div class="card">
+          <h3>Wearable Health Band</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Pulse</label><input id="wearablePulse" type="number" min="40" max="180" placeholder="bpm" /></div>
+            <div class="form-group"><label>BP</label><input id="wearableBP" type="text" placeholder="120/80" /></div>
+            <div class="form-group"><label>Temperature</label><input id="wearableTemp" type="number" step="0.1" placeholder="°C" /></div>
+            <div class="form-group"><label>Device Status</label><select id="wearableStatus"><option>Connected</option><option>Disconnected</option><option>Battery Low</option></select></div>
+          </div>
+          <button onclick="submitWearableData()">Send Wearable Data</button>
+          <div id="wearableMessage" class="message"></div>
+        </div>
+      </section>
+
+      <section id="adminPanel" class="card hidden">
+        <h2>Admin Control Center</h2>
+        <div class="dashboard-header">
+          <div>
+            <p>Manage donor records, review alerts, and oversee system health.</p>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><span>Total donors</span><strong id="adminTotal">--</strong></div>
+          <div class="stat-card"><span>Available donors</span><strong id="adminAvailable">--</strong></div>
+          <div class="stat-card"><span>Feedback</span><strong id="adminFeedback">--</strong></div>
+        </div>
+        <div id="adminSectionContent"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
